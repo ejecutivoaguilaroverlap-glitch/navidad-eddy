@@ -124,7 +124,6 @@
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
       background: #0e291b;
     }
-    /* Video del Funko siempre visible en la capa inferior */
     #videoBase {
       position: absolute;
       inset: 0;
@@ -133,7 +132,6 @@
       object-fit: cover;
       z-index: 1;
     }
-    /* Capa transparente encima para fuegos artificiales, nieve y textos */
     canvas {
       position: absolute;
       inset: 0;
@@ -211,9 +209,9 @@
     const btnRepetir = document.getElementById('btnRepetir');
     const btnOtroNombre = document.getElementById('btnOtroNombre');
 
-    const DURACION_MS = 13500; // 13.5 segundos
+    const DURACION_MS = 17500; // 17.5 segundos (incluye remate divertido del Grinch)
+    const INICIO_GRINCH_SEG = 12.2;
 
-    // 20 mensajes lindos y llenos de espiritualidad
     const MENSAJES_NAVIDAD = [
       "Que la luz del Niño Jesús ilumine tu hogar y llene tu corazón de paz infinita.",
       "Que Dios bendiga cada paso de tu vida y colme tu mesa de amor, fe y gratitud.",
@@ -237,7 +235,6 @@
       "Que la gracia de esta Navidad permanezca viva en ti y multiplique tus bendiciones."
     ];
 
-    // Nieve
     const copos = Array.from({ length: 80 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
@@ -247,7 +244,6 @@
       alpha: Math.random() * 0.65 + 0.35
     }));
 
-    // Destellos de estrellas
     const destellos = Array.from({ length: 30 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * (canvas.height * 0.85),
@@ -255,7 +251,6 @@
       fase: Math.random() * Math.PI * 2
     }));
 
-    // Fuegos artificiales (Juegos pirotécnicos)
     const paletaFuegos = [
       ['#FFD700', '#FFF59D', '#FFA000'],
       ['#FF1744', '#FF8A80', '#FFD700'],
@@ -276,8 +271,7 @@
         const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.25;
         const vel = 2.5 + Math.random() * 6.5;
         chispasFuego.push({
-          x: cx,
-          y: cy,
+          x: cx, y: cy,
           vx: Math.cos(angulo) * vel,
           vy: Math.sin(angulo) * vel,
           alpha: 1,
@@ -303,7 +297,6 @@
           chispasFuego.splice(i, 1);
           continue;
         }
-
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.shadowColor = p.color;
@@ -388,15 +381,168 @@
       ctx.restore();
     }
 
+    // EFECTO DIVERTIDO DEL GRINCH AL FINAL
+    function dibujarGrinchDivertido(tiempoSeg) {
+      const tGrinch = tiempoSeg - INICIO_GRINCH_SEG;
+      if (tGrinch < 0) return;
+
+      // Rebote cómico al aparecer
+      const entrada = Math.min(1, tGrinch / 0.55);
+      const rebote = 1 - Math.pow(1 - entrada, 3) + Math.sin(entrada * Math.PI) * 0.14;
+      const balanceo = Math.sin(tGrinch * 7) * 0.08;
+      const salto = Math.abs(Math.sin(tGrinch * 5.5)) * 12;
+
+      // Fondo verde travieso semitransparente abajo
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.88, tGrinch * 1.8);
+      const gradG = ctx.createLinearGradient(0, canvas.height - 520, 0, canvas.height);
+      gradG.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      gradG.addColorStop(0.45, 'rgba(15, 55, 10, 0.82)');
+      gradG.addColorStop(1, 'rgba(10, 40, 5, 0.96)');
+      ctx.fillStyle = gradG;
+      ctx.fillRect(0, canvas.height - 520, canvas.width, 520);
+      ctx.restore();
+
+      // Dibujo del Grinch asomándose desde abajo a la derecha
+      ctx.save();
+      const gx = canvas.width - 155;
+      const gy = canvas.height - 150 + (1 - rebote) * 280 - salto;
+      ctx.translate(gx, gy);
+      ctx.rotate(balanceo);
+
+      // Cabeza peluda verde (forma de pera clásica)
+      ctx.fillStyle = '#68B723';
+      ctx.strokeStyle = '#2E5E0B';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, -82);
+      ctx.bezierCurveTo(60, -82, 72, -10, 92, 22);
+      ctx.bezierCurveTo(106, 52, 68, 86, 0, 86);
+      ctx.bezierCurveTo(-68, 86, -106, 52, -92, 22);
+      ctx.bezierCurveTo(-72, -10, -60, -82, 0, -82);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Gorro de Santa del Grinch
+      ctx.fillStyle = '#D32F2F';
+      ctx.beginPath();
+      ctx.moveTo(-64, -54);
+      ctx.quadraticCurveTo(-5, -155, 86, -102);
+      ctx.quadraticCurveTo(36, -64, 58, -54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pompón y borde blanco del gorro
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(88, -100, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      rectRedondeado(-72, -66, 144, 26, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ojos amarillos traviesos
+      ctx.fillStyle = '#FFEA00';
+      ctx.beginPath();
+      ctx.ellipse(-28, -10, 17, 13, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(28, -10, 17, 13, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pupilas moviéndose pícaramente
+      const miraX = Math.sin(tGrinch * 4) * 5;
+      ctx.fillStyle = '#B71C1C';
+      ctx.beginPath();
+      ctx.arc(-28 + miraX, -10, 6, 0, Math.PI * 2);
+      ctx.arc(28 + miraX, -10, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cejas fruncidas divertidas
+      ctx.strokeStyle = '#1B4D05';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-54, -32);
+      ctx.quadraticCurveTo(-24, -34, -8, -16);
+      ctx.moveTo(54, -32);
+      ctx.quadraticCurveTo(24, -34, 8, -16);
+      ctx.stroke();
+
+      // Naricita
+      ctx.fillStyle = '#33691E';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 10, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gran sonrisa pícara del Grinch
+      ctx.strokeStyle = '#1B4D05';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-58, 28);
+      ctx.quadraticCurveTo(0, 72, 62, 24);
+      ctx.stroke();
+
+      // Comisuras de la sonrisa
+      ctx.beginPath();
+      ctx.moveTo(-64, 22);
+      ctx.lineTo(-52, 34);
+      ctx.moveTo(68, 18);
+      ctx.lineTo(56, 30);
+      ctx.stroke();
+      ctx.restore();
+
+      // Globo de diálogo cómico con el mensaje
+      if (tGrinch > 0.25) {
+        const opGlobo = Math.min(1, (tGrinch - 0.25) / 0.35);
+        const popGlobo = 0.85 + 0.15 * opGlobo + Math.sin(tGrinch * 8) * 0.025;
+
+        ctx.save();
+        ctx.globalAlpha = opGlobo;
+        ctx.translate(250, canvas.height - 320);
+        ctx.scale(popGlobo, popGlobo);
+
+        // Caja del globo estilo cómic
+        ctx.fillStyle = '#AEEA00';
+        ctx.strokeStyle = '#1B5E20';
+        ctx.lineWidth = 6;
+        ctx.shadowColor = 'rgba(174, 234, 0, 0.7)';
+        ctx.shadowBlur = 22;
+        rectRedondeado(-215, -95, 430, 175, 30);
+        ctx.fill();
+        ctx.stroke();
+
+        // Piquito del globo apuntando al Grinch
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.moveTo(150, 78);
+        ctx.lineTo(225, 130);
+        ctx.lineTo(185, 68);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Texto divertido
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1B5E20';
+        ctx.font = '900 34px "Segoe UI", sans-serif';
+        dibujarTextoMultilinea('¡No dejes que un Grinch llegue a tu vida! 😜💚', 0, -5, 380, 44);
+        ctx.restore();
+      }
+    }
+
     function dibujarEscena(progreso, transcurrido, nombre, mensaje) {
       const w = canvas.width;
       const h = canvas.height;
       const tiempoSeg = progreso * (DURACION_MS / 1000);
 
-      // Limpiar canvas transparente para que siempre se vea el video del Funko detrás
       ctx.clearRect(0, 0, w, h);
 
-      // Sombras suaves arriba y abajo para que los textos resalten
       const topGrad = ctx.createLinearGradient(0, 0, 0, 320);
       topGrad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
       topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -410,7 +556,6 @@
       ctx.fillStyle = botGrad;
       ctx.fillRect(0, h - 460, w, 460);
 
-      // Fuegos artificiales
       if (transcurrido - ultimoFuegoMs > 850) {
         lanzarFuegoArtificial();
         if (Math.random() > 0.45) lanzarFuegoArtificial();
@@ -418,7 +563,6 @@
       }
       actualizarYDibujarFuegos();
 
-      // Nieve
       copos.forEach(c => {
         c.y += c.vy;
         c.x += c.vx + Math.sin(tiempoSeg * 2.2 + c.r) * 0.55;
@@ -431,7 +575,6 @@
         ctx.fill();
       });
 
-      // Estrellas destellantes
       destellos.forEach(d => {
         const alpha = Math.max(0, Math.sin(tiempoSeg * 4.2 + d.fase));
         if (alpha > 0.2) dibujarEstrella(d.x, d.y, d.size, alpha * 0.85);
@@ -440,7 +583,7 @@
       dibujarLucesNavidenas(tiempoSeg);
       ctx.textAlign = 'center';
 
-      // Título con animación elástica
+      // Título
       const entradaTitulo = Math.min(1, tiempoSeg / 0.75);
       const escalaTitulo = 0.65 + 0.35 * entradaTitulo + Math.sin(tiempoSeg * 5) * 0.025;
       ctx.save();
@@ -469,10 +612,14 @@
         ctx.restore();
       }
 
-      // Mensaje espiritual
-      if (tiempoSeg > 1.3) {
-        const opMsg = Math.min(1, (tiempoSeg - 1.3) / 0.8);
-        const subeMsg = (1 - opMsg) * 28;
+      // Mensaje espiritual + Firma (se desvanecen suavemente cuando entra el Grinch)
+      const factorSalida = tiempoSeg < INICIO_GRINCH_SEG
+        ? 1
+        : Math.max(0, 1 - (tiempoSeg - INICIO_GRINCH_SEG) / 0.45);
+
+      if (tiempoSeg > 1.3 && factorSalida > 0) {
+        const opMsg = Math.min(1, (tiempoSeg - 1.3) / 0.8) * factorSalida;
+        const subeMsg = (1 - Math.min(1, (tiempoSeg - 1.3) / 0.8)) * 28;
         ctx.save();
         ctx.globalAlpha = opMsg;
         ctx.translate(0, subeMsg);
@@ -492,9 +639,8 @@
         ctx.restore();
       }
 
-      // Firma final: Att: EDDY
-      if (tiempoSeg > 5.8) {
-        const opFirma = Math.min(1, (tiempoSeg - 5.8) / 0.8);
+      if (tiempoSeg > 5.8 && factorSalida > 0) {
+        const opFirma = Math.min(1, (tiempoSeg - 5.8) / 0.8) * factorSalida;
         const latido = 1 + Math.sin(tiempoSeg * 7) * 0.05;
         ctx.save();
         ctx.globalAlpha = opFirma;
@@ -513,9 +659,14 @@
         ctx.fillText('🎄 Att: EDDY ✨', 0, 5);
         ctx.restore();
       }
+
+      // Remate divertido del Grinch
+      if (tiempoSeg >= INICIO_GRINCH_SEG) {
+        dibujarGrinchDivertido(tiempoSeg);
+      }
     }
 
-    // SINTETIZADOR NAVIDEÑO ALEGRE (Campanitas + Acordes + Cascabeles)
+    // MÚSICA NAVIDEÑA + EFECTO CÓMICO DEL GRINCH
     function tocarMusicaNavidenaRica(audioCtx) {
       const master = audioCtx.createGain();
       master.gain.value = 0.32;
@@ -525,7 +676,6 @@
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-
         osc1.type = 'sine';
         osc2.type = 'triangle';
         osc1.frequency.setValueAtTime(freq, inicio);
@@ -537,7 +687,6 @@
 
         const g2 = audioCtx.createGain();
         g2.gain.value = 0.25;
-
         osc1.connect(gain);
         osc2.connect(g2);
         g2.connect(gain);
@@ -585,8 +734,42 @@
         src.start(inicio);
       }
 
+      // Efecto sonoro divertido al aparecer el Grinch (boing + melodía traviesa)
+      function tocarEfectoGrinch(inicio) {
+        // Boing cómico
+        const boing = audioCtx.createOscillator();
+        const gBoing = audioCtx.createGain();
+        boing.type = 'sine';
+        boing.frequency.setValueAtTime(160, inicio);
+        boing.frequency.exponentialRampToValueAtTime(620, inicio + 0.18);
+        boing.frequency.exponentialRampToValueAtTime(240, inicio + 0.35);
+        gBoing.gain.setValueAtTime(0.001, inicio);
+        gBoing.gain.linearRampToValueAtTime(0.85, inicio + 0.03);
+        gBoing.gain.exponentialRampToValueAtTime(0.001, inicio + 0.4);
+        boing.connect(gBoing);
+        gBoing.connect(master);
+        boing.start(inicio);
+        boing.stop(inicio + 0.42);
+
+        // Pasitos traviesos (pizzicato cómico)
+        const notasTraviesas = [196, 207.65, 220, 233.08, 293.66, 196];
+        notasTraviesas.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const st = inicio + 0.48 + idx * 0.22;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.55, st);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(st);
+          osc.stop(st + 0.18);
+        });
+      }
+
       const C4 = 261.63, E4 = 329.63, F4 = 349.23, G4 = 392.00, A4 = 440.00, B4 = 493.88;
-      const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, C6 = 1046.50;
+      const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, C6 = 1046.50;
 
       const acordeC = [C4, E4, G4];
       const acordeF = [F4, A4, C5];
@@ -607,10 +790,11 @@
         [G5, 1, acordeG], [G5, 1, null], [F5, 1, null], [D5, 1, null], [C5, 2, acordeC], [C6, 2, acordeC]
       ];
 
-      const pulso = 0.21;
-      let t = audioCtx.currentTime + 0.05;
+      const pulso = 0.20;
+      const tInicio = audioCtx.currentTime + 0.05;
+      let t = tInicio;
 
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 58; i++) {
         tocarCascabel(t + i * pulso);
       }
 
@@ -620,6 +804,9 @@
         if (acorde) tocarAcorde(acorde, t, pulso * 3.8);
         t += dur;
       });
+
+      // Dispara el sonido divertido justo cuando entra el Grinch
+      tocarEfectoGrinch(tInicio + INICIO_GRINCH_SEG);
     }
 
     let nombreActual = "";
@@ -640,14 +827,12 @@
       controlesFinales.style.display = 'none';
       estadoVideo.textContent = "🎆 Reproduciendo tu saludo navideño...";
 
-      // Reproducir video del Funko directamente visible
       videoBase.currentTime = 0;
       const playPromise = videoBase.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {});
       }
 
-      // Iniciar audio sintetizado
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtxActual = new AudioContextClass();
@@ -672,7 +857,7 @@
             try { audioCtxActual.close(); } catch (e) {}
             audioCtxActual = null;
           }
-          estadoVideo.textContent = "🎄 ¡Feliz Navidad de parte de Eddy!";
+          estadoVideo.textContent = "🎄 ¡Feliz Navidad de parte de Eddy! (¡Sin Grinchs! 😜)";
           controlesFinales.style.display = 'block';
         }
       }
