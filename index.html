@@ -9,6 +9,7 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       background: radial-gradient(circle at top, #1b4332, #081c15 75%);
       color: #fff;
       display: flex;
@@ -16,29 +17,21 @@
       justify-content: center;
       padding: 16px;
       overflow-x: hidden;
-    }
-
-    /* Video oculto de forma compatible con iPhone y Android */
-    #videoBase {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.01;
-      pointer-events: none;
-      z-index: -1;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* PANTALLA 1: INGRESO DE NOMBRE */
     .card {
       background: rgba(255, 255, 255, 0.09);
-      border: 2px solid rgba(255, 215, 0, 0.55);
+      border: 2px solid rgba(255, 215, 0, 0.6);
       border-radius: 24px;
       padding: 32px 24px;
       width: 100%;
       max-width: 400px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .badge {
       display: inline-block;
@@ -46,7 +39,7 @@
       color: #ffd700;
       font-size: 0.8rem;
       font-weight: 800;
-      padding: 5px 14px;
+      padding: 6px 14px;
       border-radius: 20px;
       letter-spacing: 1px;
       margin-bottom: 12px;
@@ -54,15 +47,15 @@
     }
     h1 {
       margin: 0 0 10px;
-      font-size: 1.8rem;
+      font-size: 1.85rem;
       color: #ffd700;
-      text-shadow: 0 2px 12px rgba(255, 215, 0, 0.45);
+      text-shadow: 0 2px 14px rgba(255, 215, 0, 0.5);
     }
     p {
       margin: 0 0 22px;
       color: #e2e8f0;
       font-size: 0.98rem;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     input[type="text"] {
       width: 100%;
@@ -93,12 +86,7 @@
     .btn-rojo {
       background: linear-gradient(135deg, #d32f2f, #ff5252);
       color: #fff;
-      box-shadow: 0 6px 22px rgba(211, 47, 47, 0.5);
-    }
-    .btn-verde {
-      background: linear-gradient(135deg, #2e7d32, #4caf50);
-      color: #fff;
-      margin-top: 10px;
+      box-shadow: 0 6px 22px rgba(211, 47, 47, 0.55);
     }
     .btn-dorado {
       background: linear-gradient(135deg, #f9a825, #ffd54f);
@@ -132,14 +120,28 @@
       aspect-ratio: 9 / 16;
       border-radius: 20px;
       overflow: hidden;
-      border: 3px solid rgba(255, 215, 0, 0.75);
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.7);
-      background: #000;
+      border: 3px solid rgba(255, 215, 0, 0.8);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
+      background: #0e291b;
     }
+    /* Video del Funko siempre visible en la capa inferior */
+    #videoBase {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    /* Capa transparente encima para fuegos artificiales, nieve y textos */
     canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
+      z-index: 2;
+      pointer-events: none;
     }
     .barra-progreso {
       position: absolute;
@@ -147,6 +149,7 @@
       left: 0;
       height: 6px;
       width: 0%;
+      z-index: 3;
       background: linear-gradient(90deg, #ff1744, #ffd700, #00e676);
     }
     #controlesFinales {
@@ -156,7 +159,7 @@
     }
     #estadoVideo {
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: #ffe082;
       text-align: center;
       min-height: 22px;
@@ -166,31 +169,28 @@
 </head>
 <body>
 
-  <!-- Video base del Funko en movimiento -->
-  <video id="videoBase" src="./funko_animado.mp4" loop muted playsinline crossorigin="anonymous" preload="auto"></video>
-
   <!-- PANTALLA 1: INGRESO DE NOMBRE -->
   <div id="pantallaInicio" class="card">
-    <div class="badge">🎅 Saludo Especial</div>
+    <div class="badge">✨ Bendición Navideña</div>
     <h1>¡Feliz Navidad!</h1>
-    <p>Escribe tu nombre para abrir tu video navideño personalizado.</p>
+    <p>Escribe tu nombre para abrir tu saludo navideño lleno de luz y alegría.</p>
 
     <input type="text" id="nombreInput" placeholder="Ej: Camila" maxlength="22" autocomplete="off" />
-    <button id="btnVerVideo" class="btn btn-rojo">🎬 Ver mi Video Navideño</button>
+    <button id="btnVerVideo" class="btn btn-rojo">🎆 Ver mi Saludo Navideño</button>
     <div id="errorMsg"></div>
   </div>
 
-  <!-- PANTALLA 2: VIDEO ANIMADO -->
+  <!-- PANTALLA 2: VIDEO ANIMADO + EFECTOS -->
   <div id="pantallaVideo">
     <div class="marco-video">
+      <video id="videoBase" src="./funko_animado.mp4" loop muted playsinline webkit-playsinline preload="auto"></video>
       <canvas id="canvas" width="720" height="1280"></canvas>
       <div id="barraProgreso" class="barra-progreso"></div>
     </div>
 
-    <div id="estadoVideo">🎵 Reproduciendo tu saludo navideño...</div>
+    <div id="estadoVideo">🎆 Reproduciendo tu saludo navideño...</div>
 
     <div id="controlesFinales">
-      <a id="btnDescargar" class="btn btn-verde" style="display:none;" download="Feliz_Navidad_Eddy.webm">⬇️ Descargar Video</a>
       <button id="btnRepetir" class="btn btn-dorado">🔄 Ver de nuevo</button>
       <button id="btnOtroNombre" class="btn btn-gris">🎁 Crear para otro nombre</button>
     </div>
@@ -208,56 +208,112 @@
     const barraProgreso = document.getElementById('barraProgreso');
     const estadoVideo = document.getElementById('estadoVideo');
     const controlesFinales = document.getElementById('controlesFinales');
-    const btnDescargar = document.getElementById('btnDescargar');
     const btnRepetir = document.getElementById('btnRepetir');
     const btnOtroNombre = document.getElementById('btnOtroNombre');
 
-    const DURACION_MS = 12000; // 12 segundos
+    const DURACION_MS = 13500; // 13.5 segundos
 
+    // 20 mensajes lindos y llenos de espiritualidad
     const MENSAJES_NAVIDAD = [
-      "¡Que esta Navidad te llene de risas, abrazos y momentos inolvidables!",
-      "¡Que la alegría navideña brille hoy y te acompañe todo el año!",
-      "¡Deseo que tu corazón se llene de paz, amor y mucha fiesta!",
-      "¡Que cada luz del árbol ilumine tus sueños más grandes!",
-      "¡Brindemos por la vida, la amistad y una Navidad espectacular!",
-      "¡Que no falten la buena música, la comida rica y las sonrisas gigantes!",
-      "¡Que la magia de diciembre te regale mil motivos para celebrar!",
-      "¡Te mando un abrazo enorme lleno de energía bonita y espíritu navideño!",
-      "¡Que esta Nochebuena sea tan increíble y especial como tú!",
-      "¡A disfrutar, bailar y celebrar que la Navidad llegó con todo!",
-      "¡Que la felicidad toque tu puerta y se quede a vivir contigo!",
-      "¡Deseo que recibas el mejor regalo de todos: salud, amor y alegría!",
-      "¡Que las estrellas de esta Navidad cumplan cada uno de tus deseos!",
-      "¡Que tu hogar se llene de calor, risas y recuerdos hermosos!",
-      "¡A celebrar en grande, que hoy es día de pura magia y gratitud!",
-      "¡Que el espíritu navideño te recargue de buena vibra y bendiciones!",
-      "¡Que nunca te falten motivos para sonreír en estas fiestas!",
-      "¡Que esta Navidad sea el comienzo de tu mejor etapa!",
-      "¡Te deseo una Navidad brillante, alegre y rodeada de quienes más quieres!",
-      "¡Que la alegría de hoy se multiplique por mil en el nuevo año!"
+      "Que la luz del Niño Jesús ilumine tu hogar y llene tu corazón de paz infinita.",
+      "Que Dios bendiga cada paso de tu vida y colme tu mesa de amor, fe y gratitud.",
+      "Que el verdadero espíritu de la Navidad renueve tu alma con esperanza y serenidad.",
+      "Que la paz que sobrepasa todo entendimiento habite hoy y siempre en tu familia.",
+      "Que la estrella de Belén guíe tus sueños y te regale un año lleno de milagros.",
+      "Que en esta Nochebuena nazca en tu corazón el amor más puro y la alegría verdadera.",
+      "Que el cielo derrame bendiciones abundantes sobre ti y sobre todos los que amas.",
+      "Que la fe sea tu fuerza, el amor tu camino y la gratitud tu mayor regalo hoy.",
+      "Que la presencia de Dios abrace tu hogar con salud, armonía y mucha luz.",
+      "Que cada oración de tu corazón encuentre respuesta en esta mágica Navidad.",
+      "Que la ternura y la misericordia iluminen tu vida hoy y durante todo el nuevo año.",
+      "Que tu espíritu brille con la alegría del cielo y la paz de un corazón agradecido.",
+      "Que el milagro de la Navidad transforme tus días en bendiciones y sonrisas sinceras.",
+      "Que los ángeles guarden tu hogar y llenen cada rincón de calma y felicidad.",
+      "Que nunca falte la fe en tus días, el pan en tu mesa ni el amor en tu alma.",
+      "Que esta Navidad sea un abrazo del cielo que te llene de esperanza y vida nueva.",
+      "Que la luz divina disipe cualquier sombra y te regale un corazón en plena paz.",
+      "Que el amor de Dios sea la estrella más brillante que acompañe tu destino.",
+      "Que recibas el regalo más valioso: un alma en paz, salud plena y amor eterno.",
+      "Que la gracia de esta Navidad permanezca viva en ti y multiplique tus bendiciones."
     ];
 
-    const copos = Array.from({ length: 75 }, () => ({
+    // Nieve
+    const copos = Array.from({ length: 80 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 4 + 2,
-      vy: Math.random() * 2 + 1,
+      r: Math.random() * 4 + 1.8,
+      vy: Math.random() * 2 + 0.9,
       vx: Math.random() * 1.2 - 0.6,
-      alpha: Math.random() * 0.6 + 0.4
+      alpha: Math.random() * 0.65 + 0.35
     }));
 
-    const coloresConfeti = ['#FFD700', '#FF3D00', '#00E676', '#FFEA00', '#FFFFFF', '#FF4081'];
-    const confeti = Array.from({ length: 45 }, () => ({
+    // Destellos de estrellas
+    const destellos = Array.from({ length: 30 }, () => ({
       x: Math.random() * canvas.width,
-      y: Math.random() * -canvas.height,
-      w: Math.random() * 12 + 6,
-      h: Math.random() * 8 + 4,
-      vy: Math.random() * 3 + 1.8,
-      vx: Math.random() * 2 - 1,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.15,
-      color: coloresConfeti[Math.floor(Math.random() * coloresConfeti.length)]
+      y: Math.random() * (canvas.height * 0.85),
+      size: Math.random() * 13 + 7,
+      fase: Math.random() * Math.PI * 2
     }));
+
+    // Fuegos artificiales (Juegos pirotécnicos)
+    const paletaFuegos = [
+      ['#FFD700', '#FFF59D', '#FFA000'],
+      ['#FF1744', '#FF8A80', '#FFD700'],
+      ['#00E676', '#B9F6CA', '#FFD700'],
+      ['#00B0FF', '#80D8FF', '#FFFFFF'],
+      ['#E040FB', '#EA80FC', '#FFD700']
+    ];
+    let chispasFuego = [];
+    let ultimoFuegoMs = 0;
+
+    function lanzarFuegoArtificial() {
+      const cx = 110 + Math.random() * (canvas.width - 220);
+      const cy = 140 + Math.random() * 460;
+      const colores = paletaFuegos[Math.floor(Math.random() * paletaFuegos.length)];
+      const cantidad = 34 + Math.floor(Math.random() * 18);
+
+      for (let i = 0; i < cantidad; i++) {
+        const angulo = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.25;
+        const vel = 2.5 + Math.random() * 6.5;
+        chispasFuego.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angulo) * vel,
+          vy: Math.sin(angulo) * vel,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          size: 3 + Math.random() * 3.5,
+          color: colores[Math.floor(Math.random() * colores.length)]
+        });
+      }
+    }
+
+    function actualizarYDibujarFuegos() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = chispasFuego.length - 1; i >= 0; i--) {
+        const p = chispasFuego[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.965;
+        p.vy = p.vy * 0.965 + 0.11;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          chispasFuego.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     function rectRedondeado(x, y, w, h, r) {
       ctx.beginPath();
@@ -287,6 +343,21 @@
       lineas.forEach((l, idx) => ctx.fillText(l, x, y - offsetInicial + idx * lineHeight));
     }
 
+    function dibujarEstrella(x, y, size, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = `rgba(255, 240, 160, ${alpha})`;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(size * 0.16, size * 0.16, 0, size);
+        ctx.quadraticCurveTo(-size * 0.16, size * 0.16, 0, 0);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
     function dibujarLucesNavidenas(tiempoSeg) {
       const colores = ['#ff1744', '#ffd600', '#00e676', '#2979ff', '#ff9100'];
       ctx.save();
@@ -294,20 +365,20 @@
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(0, 26);
-      ctx.quadraticCurveTo(canvas.width / 2, 72, canvas.width, 26);
+      ctx.quadraticCurveTo(canvas.width / 2, 74, canvas.width, 26);
       ctx.stroke();
 
       for (let i = 0; i < 11; i++) {
         const t = (i + 0.5) / 11;
         const x = t * canvas.width;
-        const y = 26 + 4 * t * (1 - t) * 46;
+        const y = 26 + 4 * t * (1 - t) * 48;
         const color = colores[i % colores.length];
-        const brillo = 0.55 + 0.45 * Math.sin(tiempoSeg * 6 + i * 1.1);
+        const brillo = 0.55 + 0.45 * Math.sin(tiempoSeg * 6.5 + i * 1.1);
 
         ctx.save();
         ctx.globalAlpha = brillo;
         ctx.shadowColor = color;
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 24;
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(x, y + 10, 11, 0, Math.PI * 2);
@@ -317,49 +388,40 @@
       ctx.restore();
     }
 
-    function dibujarEscena(progreso, nombre, mensaje) {
+    function dibujarEscena(progreso, transcurrido, nombre, mensaje) {
       const w = canvas.width;
       const h = canvas.height;
       const tiempoSeg = progreso * (DURACION_MS / 1000);
 
-      ctx.fillStyle = '#102e1f';
-      ctx.fillRect(0, 0, w, h);
+      // Limpiar canvas transparente para que siempre se vea el video del Funko detrás
+      ctx.clearRect(0, 0, w, h);
 
-      if (videoBase.readyState >= 2 && videoBase.videoWidth > 0) {
-        const vidAspect = videoBase.videoWidth / videoBase.videoHeight;
-        const canvasAspect = w / h;
-        let drawW, drawH, offsetX, offsetY;
-
-        if (vidAspect > canvasAspect) {
-          drawH = h;
-          drawW = h * vidAspect;
-          offsetX = (w - drawW) / 2;
-          offsetY = 0;
-        } else {
-          drawW = w;
-          drawH = w / vidAspect;
-          offsetX = 0;
-          offsetY = (h - drawH) / 2;
-        }
-        ctx.drawImage(videoBase, offsetX, offsetY, drawW, drawH);
-      }
-
+      // Sombras suaves arriba y abajo para que los textos resalten
       const topGrad = ctx.createLinearGradient(0, 0, 0, 320);
-      topGrad.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+      topGrad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
       topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = topGrad;
       ctx.fillRect(0, 0, w, 320);
 
       const botGrad = ctx.createLinearGradient(0, h - 460, 0, h);
       botGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      botGrad.addColorStop(0.35, 'rgba(0, 0, 0, 0.65)');
-      botGrad.addColorStop(1, 'rgba(0, 0, 0, 0.90)');
+      botGrad.addColorStop(0.35, 'rgba(0, 0, 0, 0.58)');
+      botGrad.addColorStop(1, 'rgba(0, 0, 0, 0.88)');
       ctx.fillStyle = botGrad;
       ctx.fillRect(0, h - 460, w, 460);
 
+      // Fuegos artificiales
+      if (transcurrido - ultimoFuegoMs > 850) {
+        lanzarFuegoArtificial();
+        if (Math.random() > 0.45) lanzarFuegoArtificial();
+        ultimoFuegoMs = transcurrido;
+      }
+      actualizarYDibujarFuegos();
+
+      // Nieve
       copos.forEach(c => {
         c.y += c.vy;
-        c.x += c.vx + Math.sin(tiempoSeg * 2 + c.r) * 0.5;
+        c.x += c.vx + Math.sin(tiempoSeg * 2.2 + c.r) * 0.55;
         if (c.y > h) { c.y = -10; c.x = Math.random() * w; }
         if (c.x > w) c.x = 0;
         if (c.x < 0) c.x = w;
@@ -369,70 +431,70 @@
         ctx.fill();
       });
 
-      confeti.forEach(p => {
-        p.y += p.vy;
-        p.x += p.vx;
-        p.rot += p.vrot;
-        if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
+      // Estrellas destellantes
+      destellos.forEach(d => {
+        const alpha = Math.max(0, Math.sin(tiempoSeg * 4.2 + d.fase));
+        if (alpha > 0.2) dibujarEstrella(d.x, d.y, d.size, alpha * 0.85);
       });
 
       dibujarLucesNavidenas(tiempoSeg);
       ctx.textAlign = 'center';
 
-      const entradaTitulo = Math.min(1, tiempoSeg / 0.8);
-      const escalaTitulo = 0.7 + 0.3 * entradaTitulo + Math.sin(tiempoSeg * 5) * 0.03;
+      // Título con animación elástica
+      const entradaTitulo = Math.min(1, tiempoSeg / 0.75);
+      const escalaTitulo = 0.65 + 0.35 * entradaTitulo + Math.sin(tiempoSeg * 5) * 0.025;
       ctx.save();
       ctx.translate(w / 2, 145);
       ctx.scale(escalaTitulo, escalaTitulo);
       ctx.shadowColor = 'rgba(255, 215, 0, 0.95)';
-      ctx.shadowBlur = 22;
+      ctx.shadowBlur = 24;
       ctx.fillStyle = '#FFD700';
       ctx.font = '900 66px "Segoe UI", Georgia, serif';
       ctx.fillText('¡FELIZ NAVIDAD!', 0, 0);
       ctx.restore();
 
-      if (tiempoSeg > 0.5) {
-        const opNombre = Math.min(1, (tiempoSeg - 0.5) / 0.7);
-        const popNombre = 1 + Math.sin(tiempoSeg * 4) * 0.025;
+      // Nombre personalizado
+      if (tiempoSeg > 0.45) {
+        const opNombre = Math.min(1, (tiempoSeg - 0.45) / 0.65);
+        const popNombre = 1 + Math.sin(tiempoSeg * 4.5) * 0.03;
         ctx.save();
         ctx.globalAlpha = opNombre;
         ctx.translate(w / 2, 232);
         ctx.scale(popNombre, popNombre);
         ctx.shadowColor = 'rgba(229, 57, 53, 0.95)';
-        ctx.shadowBlur = 22;
+        ctx.shadowBlur = 24;
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 72px Georgia, serif';
-        ctx.fillText(nombre.toUpperCase() + ' 🎉', 0, 0);
+        ctx.font = '800 70px Georgia, serif';
+        ctx.fillText('✨ ' + nombre.toUpperCase() + ' ✨', 0, 0);
         ctx.restore();
       }
 
-      if (tiempoSeg > 1.4) {
-        const opMsg = Math.min(1, (tiempoSeg - 1.4) / 0.8);
+      // Mensaje espiritual
+      if (tiempoSeg > 1.3) {
+        const opMsg = Math.min(1, (tiempoSeg - 1.3) / 0.8);
+        const subeMsg = (1 - opMsg) * 28;
         ctx.save();
         ctx.globalAlpha = opMsg;
-        ctx.fillStyle = 'rgba(139, 0, 0, 0.72)';
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)';
+        ctx.translate(0, subeMsg);
+
+        ctx.fillStyle = 'rgba(110, 0, 0, 0.74)';
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.95)';
         ctx.lineWidth = 3;
-        rectRedondeado(50, h - 355, w - 100, 175, 24);
+        rectRedondeado(46, h - 365, w - 92, 185, 26);
         ctx.fill();
         ctx.stroke();
 
         ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
         ctx.shadowBlur = 10;
         ctx.fillStyle = '#FFF8E1';
-        ctx.font = '700 34px "Segoe UI", sans-serif';
-        dibujarTextoMultilinea(mensaje, w / 2, h - 266, w - 150, 44);
+        ctx.font = '700 33px "Segoe UI", sans-serif';
+        dibujarTextoMultilinea(mensaje, w / 2, h - 272, w - 140, 44);
         ctx.restore();
       }
 
-      if (tiempoSeg > 6.2) {
-        const opFirma = Math.min(1, (tiempoSeg - 6.2) / 0.8);
+      // Firma final: Att: EDDY
+      if (tiempoSeg > 5.8) {
+        const opFirma = Math.min(1, (tiempoSeg - 5.8) / 0.8);
         const latido = 1 + Math.sin(tiempoSeg * 7) * 0.05;
         ctx.save();
         ctx.globalAlpha = opFirma;
@@ -441,67 +503,121 @@
 
         ctx.fillStyle = '#FFD700';
         ctx.shadowColor = 'rgba(255, 215, 0, 0.95)';
-        ctx.shadowBlur = 24;
-        rectRedondeado(-210, -48, 420, 74, 37);
+        ctx.shadowBlur = 26;
+        rectRedondeado(-215, -48, 430, 74, 37);
         ctx.fill();
 
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#8B0000';
+        ctx.fillStyle = '#7f0000';
         ctx.font = '900 44px "Segoe UI", sans-serif';
-        ctx.fillText('🎅 Att: EDDY ✨', 0, 5);
+        ctx.fillText('🎄 Att: EDDY ✨', 0, 5);
         ctx.restore();
       }
     }
 
-    function tocarMusicaAlegre(audioCtx, destinoStream) {
+    // SINTETIZADOR NAVIDEÑO ALEGRE (Campanitas + Acordes + Cascabeles)
+    function tocarMusicaNavidenaRica(audioCtx) {
       const master = audioCtx.createGain();
-      master.gain.value = 0.28;
+      master.gain.value = 0.32;
       master.connect(audioCtx.destination);
-      if (destinoStream) master.connect(destinoStream);
 
-      const C4 = 261.63, F4 = 349.23, G4 = 392.00;
-      const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00;
+      function tocarCampana(freq, inicio, dur, vol = 0.55) {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, inicio);
+        osc2.frequency.setValueAtTime(freq * 2, inicio);
+
+        gain.gain.setValueAtTime(0.001, inicio);
+        gain.gain.exponentialRampToValueAtTime(vol, inicio + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, inicio + dur + 0.12);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.25;
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(master);
+
+        osc1.start(inicio);
+        osc2.start(inicio);
+        osc1.stop(inicio + dur + 0.15);
+        osc2.stop(inicio + dur + 0.15);
+      }
+
+      function tocarAcorde(notas, inicio, dur) {
+        notas.forEach(f => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, inicio);
+          g.gain.setValueAtTime(0.001, inicio);
+          g.gain.linearRampToValueAtTime(0.11, inicio + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, inicio + dur);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(inicio);
+          osc.stop(inicio + dur + 0.05);
+        });
+      }
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.06);
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      function tocarCascabel(inicio) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6500;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.12, inicio);
+        g.gain.exponentialRampToValueAtTime(0.001, inicio + 0.055);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        src.start(inicio);
+      }
+
+      const C4 = 261.63, E4 = 329.63, F4 = 349.23, G4 = 392.00, A4 = 440.00, B4 = 493.88;
+      const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, C6 = 1046.50;
+
+      const acordeC = [C4, E4, G4];
+      const acordeF = [F4, A4, C5];
+      const acordeG = [G4, B4, D5];
 
       const melodia = [
-        [E5, 1], [E5, 1], [E5, 2],
-        [E5, 1], [E5, 1], [E5, 2],
-        [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5], [E5, 4],
-        [F5, 1], [F5, 1], [F5, 1.5], [F5, 0.5], [F5, 1], [E5, 1], [E5, 1], [E5, 0.5], [E5, 0.5],
-        [E5, 1], [D5, 1], [D5, 1], [E5, 1], [D5, 2], [G5, 2],
-        [E5, 1], [E5, 1], [E5, 2],
-        [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5], [E5, 3], [C5, 1],
-        [F5, 1], [G5, 1], [A5, 1], [G5, 1], [C5, 4]
+        [E5, 1, acordeC], [E5, 1, null], [E5, 2, null],
+        [E5, 1, acordeC], [E5, 1, null], [E5, 2, null],
+        [E5, 1, acordeC], [G5, 1, null], [C5, 1.5, null], [D5, 0.5, null], [E5, 4, acordeC],
+        [F5, 1, acordeF], [F5, 1, null], [F5, 1.5, null], [F5, 0.5, null],
+        [F5, 1, acordeC], [E5, 1, null], [E5, 1, null], [E5, 0.5, null], [E5, 0.5, null],
+        [E5, 1, acordeG], [D5, 1, null], [D5, 1, null], [E5, 1, null], [D5, 2, acordeG], [G5, 2, null],
+        [E5, 1, acordeC], [E5, 1, null], [E5, 2, null],
+        [E5, 1, acordeC], [E5, 1, null], [E5, 2, null],
+        [E5, 1, acordeC], [G5, 1, null], [C5, 1.5, null], [D5, 0.5, null], [E5, 4, acordeC],
+        [F5, 1, acordeF], [F5, 1, null], [F5, 1.5, null], [F5, 0.5, null],
+        [F5, 1, acordeC], [E5, 1, null], [E5, 1, null], [E5, 0.5, null], [E5, 0.5, null],
+        [G5, 1, acordeG], [G5, 1, null], [F5, 1, null], [D5, 1, null], [C5, 2, acordeC], [C6, 2, acordeC]
       ];
 
-      const pulso = 0.22;
-      let t = audioCtx.currentTime + 0.08;
+      const pulso = 0.21;
+      let t = audioCtx.currentTime + 0.05;
 
-      melodia.forEach(([freq, beats], idx) => {
+      for (let i = 0; i < 60; i++) {
+        tocarCascabel(t + i * pulso);
+      }
+
+      melodia.forEach(([freq, beats, acorde]) => {
         const dur = beats * pulso;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.85, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + dur - 0.02);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(t);
-        osc.stop(t + dur);
-
-        if (idx % 2 === 0) {
-          const bass = audioCtx.createOscillator();
-          const bGain = audioCtx.createGain();
-          bass.type = 'sine';
-          bass.frequency.setValueAtTime((idx % 6 === 0) ? C4 : (idx % 4 === 0 ? F4 : G4), t);
-          bGain.gain.setValueAtTime(0.35, t);
-          bGain.gain.exponentialRampToValueAtTime(0.001, t + pulso * 1.8);
-          bass.connect(bGain);
-          bGain.connect(master);
-          bass.start(t);
-          bass.stop(t + pulso * 1.8);
-        }
+        tocarCampana(freq, t, dur);
+        if (acorde) tocarAcorde(acorde, t, pulso * 3.8);
         t += dur;
       });
     }
@@ -509,64 +625,34 @@
     let nombreActual = "";
     let mensajeActual = "";
     let animacionId = null;
+    let audioCtxActual = null;
 
     function reproducirVideo(nombre, mensaje) {
       if (animacionId) cancelAnimationFrame(animacionId);
+      if (audioCtxActual) {
+        try { audioCtxActual.close(); } catch (e) {}
+      }
+      chispasFuego = [];
+      ultimoFuegoMs = 0;
 
       pantallaInicio.style.display = 'none';
       pantallaVideo.style.display = 'flex';
       controlesFinales.style.display = 'none';
-      btnDescargar.style.display = 'none';
-      estadoVideo.textContent = "🎵 Reproduciendo tu saludo navideño...";
+      estadoVideo.textContent = "🎆 Reproduciendo tu saludo navideño...";
 
+      // Reproducir video del Funko directamente visible
       videoBase.currentTime = 0;
-      videoBase.play().catch(() => {});
+      const playPromise = videoBase.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+      }
 
-      let audioCtx = null;
-      let audioDest = null;
+      // Iniciar audio sintetizado
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        if (audioCtx.createMediaStreamDestination) {
-          audioDest = audioCtx.createMediaStreamDestination();
-        }
-        tocarMusicaAlegre(audioCtx, audioDest);
-      } catch (e) {}
-
-      let recorder = null;
-      const partes = [];
-      let ext = 'webm';
-      let mimeType = '';
-
-      try {
-        if (typeof MediaRecorder !== 'undefined' && canvas.captureStream) {
-          const videoStream = canvas.captureStream(30);
-          const tracks = [...videoStream.getVideoTracks()];
-          if (audioDest) tracks.push(...audioDest.stream.getAudioTracks());
-          const streamFinal = new MediaStream(tracks);
-
-          const formatos = [
-            'video/mp4;codecs=avc1,mp4a.40.2',
-            'video/webm;codecs=vp9,opus',
-            'video/webm;codecs=vp8,opus',
-            'video/webm'
-          ];
-          mimeType = formatos.find(f => MediaRecorder.isTypeSupported(f)) || '';
-          ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-
-          recorder = new MediaRecorder(streamFinal, mimeType ? { mimeType } : {});
-          recorder.ondataavailable = (e) => { if (e.data.size > 0) partes.push(e.data); };
-          recorder.onstop = () => {
-            if (partes.length > 0) {
-              const blob = new Blob(partes, { type: mimeType || 'video/webm' });
-              btnDescargar.href = URL.createObjectURL(blob);
-              btnDescargar.download = `Feliz_Navidad_${nombre.replace(/\s+/g, '_')}_Att_Eddy.${ext}`;
-              btnDescargar.style.display = 'inline-block';
-            }
-          };
-          recorder.start();
-        }
+        audioCtxActual = new AudioContextClass();
+        if (audioCtxActual.state === 'suspended') audioCtxActual.resume();
+        tocarMusicaNavidenaRica(audioCtxActual);
       } catch (e) {}
 
       const inicio = performance.now();
@@ -576,17 +662,15 @@
         const progreso = Math.min(transcurrido / DURACION_MS, 1);
 
         barraProgreso.style.width = `${progreso * 100}%`;
-        dibujarEscena(progreso, nombre, mensaje);
+        dibujarEscena(progreso, transcurrido, nombre, mensaje);
 
         if (transcurrido < DURACION_MS) {
           animacionId = requestAnimationFrame(animar);
         } else {
           videoBase.pause();
-          if (recorder && recorder.state !== 'inactive') {
-            try { recorder.stop(); } catch (e) {}
-          }
-          if (audioCtx) {
-            try { audioCtx.close(); } catch (e) {}
+          if (audioCtxActual) {
+            try { audioCtxActual.close(); } catch (e) {}
+            audioCtxActual = null;
           }
           estadoVideo.textContent = "🎄 ¡Feliz Navidad de parte de Eddy!";
           controlesFinales.style.display = 'block';
@@ -619,6 +703,10 @@
 
     btnOtroNombre.addEventListener('click', () => {
       if (animacionId) cancelAnimationFrame(animacionId);
+      if (audioCtxActual) {
+        try { audioCtxActual.close(); } catch (e) {}
+        audioCtxActual = null;
+      }
       videoBase.pause();
       nombreInput.value = "";
       pantallaVideo.style.display = 'none';
